@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cute Indian Store</title>
+
+<style>
+body{
+    font-family:'Times New Roman', Times, serif;
+    background:#f3e8ff;
+    margin:0;
+}
+header{
+    background:#9b59b6;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+.container{width:95%;margin:auto;}
+.category{
+    margin-top:40px;
+    text-align:center;
+    color:#6a0dad;
+    font-size:26px;
+    font-weight:bold;
+}
+.products{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+.product{
+    background:#f9f0ff;
+    border:2px solid #d1b3ff;
+    border-radius:15px;
+    width:170px;
+    margin:12px;
+    padding:12px;
+    text-align:center;
+}
+.product img{width:90px;height:90px;}
+.btn{
+    background:#9b59b6;
+    color:white;
+    border:none;
+    padding:8px;
+    border-radius:8px;
+    cursor:pointer;
+}
+.btn:hover{background:#6a0dad;}
+
+.search{
+    width:60%;
+    padding:10px;
+    margin:20px auto;
+    display:block;
+    border-radius:10px;
+    border:1px solid #ccc;
+}
+
+#cart{
+    margin:40px;
+    padding:20px;
+    background:#fff0ff;
+    border:2px dashed #9b59b6;
+    border-radius:15px;
+}
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    margin:6px 0;
+}
+.qty button{padding:2px 6px;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>💜 ALHAMDULILLAH ONLINE SHOPPING 💜</h1>
+<p>Affordable</p>
+</header>
+
+<input class="search" placeholder="🔍 Search products..." onkeyup="searchProducts(this.value)">
+
+<div class="container">
+
+<div class="category">🌶️ Masala & Spices</div>
+<div class="products" id="masala"></div>
+
+<div class="category">🍚 Grocery</div>
+<div class="products" id="grocery"></div>
+
+<div class="category">🍫 Snacks & Drinks</div>
+<div class="products" id="snacks"></div>
+
+<div class="category">✏️ Stationery</div>
+<div class="products" id="stationery"></div>
+
+<div class="category">🧴 Personal Care</div>
+<div class="products" id="personal"></div>
+
+<div id="cart">
+<h2>🛒 Your Cart</h2>
+<div id="cartItems"></div>
+<h3>Total: ₹<span id="total">0</span></h3>
+<button class="btn" onclick="placeOrder()">Place Order</button>
+</div>
+
+</div>
+
+<script>
+const products=[
+/* MASALA (1–20) */
+{id:1,name:"Turmeric Powder",price:35,cat:"masala",img:"🟡"},
+{id:2,name:"Red Chili Powder",price:45,cat:"masala",img:"🌶️"},
+{id:3,name:"Coriander Powder",price:40,cat:"masala",img:"🧂"},
+{id:4,name:"Cumin Seeds",price:60,cat:"masala",img:"🌿"},
+{id:5,name:"Garam Masala",price:70,cat:"masala",img:"🥘"},
+{id:6,name:"Mustard Seeds",price:30,cat:"masala",img:"⚫"},
+{id:7,name:"Pepper Powder",price:55,cat:"masala",img:"🌶️"},
+{id:8,name:"Cloves",price:50,cat:"masala",img:"🌸"},
+{id:9,name:"Cardamom",price:120,cat:"masala",img:"🌱"},
+{id:10,name:"Bay Leaf",price:20,cat:"masala",img:"🍃"},
+{id:11,name:"Fennel Seeds",price:45,cat:"masala",img:"🌾"},
+{id:12,name:"Dry Ginger",price:65,cat:"masala",img:"🫚"},
+{id:13,name:"Cinnamon",price:40,cat:"masala",img:"🪵"},
+{id:14,name:"Star Anise",price:80,cat:"masala",img:"⭐"},
+{id:15,name:"Nutmeg",price:70,cat:"masala",img:"🥥"},
+{id:16,name:"Chaat Masala",price:35,cat:"masala",img:"🥗"},
+{id:17,name:"Kitchen King",price:75,cat:"masala",img:"👑"},
+{id:18,name:"Sambar Powder",price:60,cat:"masala",img:"🥣"},
+{id:19,name:"Rasam Powder",price:55,cat:"masala",img:"🍲"},
+{id:20,name:"Pav Bhaji Masala",price:50,cat:"masala",img:"🍞"},
+
+/* GROCERY (21–40) */
+{id:21,name:"Rice 1kg",price:65,cat:"grocery",img:"🍚"},
+{id:22,name:"Basmati Rice",price:95,cat:"grocery",img:"🍚"},
+{id:23,name:"Wheat Flour",price:48,cat:"grocery",img:"🌾"},
+{id:24,name:"Sugar 1kg",price:55,cat:"grocery",img:"🍬"},
+{id:25,name:"Salt 1kg",price:20,cat:"grocery",img:"🧂"},
+{id:26,name:"Toor Dal",price:120,cat:"grocery",img:"🥣"},
+{id:27,name:"Moong Dal",price:110,cat:"grocery",img:"🥣"},
+{id:28,name:"Chana Dal",price:95,cat:"grocery",img:"🥣"},
+{id:29,name:"Cooking Oil 1L",price:155,cat:"grocery",img:"🛢️"},
+{id:30,name:"Ghee 500ml",price:260,cat:"grocery",img:"🧈"},
+{id:31,name:"Tea 250g",price:95,cat:"grocery",img:"☕"},
+{id:32,name:"Coffee 200g",price:140,cat:"grocery",img:"☕"},
+{id:33,name:"Milk 1L",price:56,cat:"grocery",img:"🥛"},
+{id:34,name:"Curd 500g",price:40,cat:"grocery",img:"🥛"},
+{id:35,name:"Bread",price:30,cat:"grocery",img:"🍞"},
+{id:36,name:"Eggs (6)",price:45,cat:"grocery",img:"🥚"},
+{id:37,name:"Butter",price:55,cat:"grocery",img:"🧈"},
+{id:38,name:"Paneer",price:90,cat:"grocery",img:"🧀"},
+{id:39,name:"Onions 1kg",price:35,cat:"grocery",img:"🧅"},
+{id:40,name:"Potatoes 1kg",price:30,cat:"grocery",img:"🥔"},
+
+/* SNACKS (41–60) */
+{id:41,name:"Biscuit Pack",price:30,cat:"snacks",img:"🍪"},
+{id:42,name:"Chips",price:20,cat:"snacks",img:"🍟"},
+{id:43,name:"Chocolate",price:40,cat:"snacks",img:"🍫"},
+{id:44,name:"Namkeen",price:35,cat:"snacks",img:"🥨"},
+{id:45,name:"Instant Noodles",price:15,cat:"snacks",img:"🍜"},
+{id:46,name:"Popcorn",price:20,cat:"snacks",img:"🍿"},
+{id:47,name:"Juice",price:20,cat:"snacks",img:"🧃"},
+{id:48,name:"Soft Drink",price:35,cat:"snacks",img:"🥤"},
+{id:49,name:"Energy Drink",price:60,cat:"snacks",img:"⚡"},
+{id:50,name:"Cake Slice",price:25,cat:"snacks",img:"🍰"},
+{id:51,name:"Cup Cake",price:30,cat:"snacks",img:"🧁"},
+{id:52,name:"Ice Cream",price:40,cat:"snacks",img:"🍨"},
+{id:53,name:"Peanuts",price:30,cat:"snacks",img:"🥜"},
+{id:54,name:"Dry Fruits Mix",price:120,cat:"snacks",img:"🍇"},
+{id:55,name:"Rusk",price:35,cat:"snacks",img:"🍞"},
+{id:56,name:"Bread Toast",price:25,cat:"snacks",img:"🍞"},
+{id:57,name:"Muffin",price:35,cat:"snacks",img:"🧁"},
+{id:58,name:"Fruit Jam",price:75,cat:"snacks",img:"🍓"},
+{id:59,name:"Honey",price:110,cat:"snacks",img:"🍯"},
+{id:60,name:"Corn Flakes",price:95,cat:"snacks",img:"🥣"},
+
+/* STATIONERY (61–80) */
+{id:61,name:"Notebook",price:35,cat:"stationery",img:"📒"},
+{id:62,name:"Pen",price:10,cat:"stationery",img:"🖊️"},
+{id:63,name:"Pencil",price:5,cat:"stationery",img:"✏️"},
+{id:64,name:"Eraser",price:4,cat:"stationery",img:"🧽"},
+{id:65,name:"Sharpener",price:7,cat:"stationery",img:"🔪"},
+{id:66,name:"Scale",price:15,cat:"stationery",img:"📏"},
+{id:67,name:"Marker",price:25,cat:"stationery",img:"🖍️"},
+{id:68,name:"Highlighter",price:30,cat:"stationery",img:"✨"},
+{id:69,name:"Stapler",price:55,cat:"stationery",img:"📎"},
+{id:70,name:"Glue",price:20,cat:"stationery",img:"🧴"},
+{id:71,name:"Sketch Pen Set",price:90,cat:"stationery",img:"🎨"},
+{id:72,name:"Color Pencils",price:85,cat:"stationery",img:"🎨"},
+{id:73,name:"Paper Clips",price:15,cat:"stationery",img:"📎"},
+{id:74,name:"Folder",price:25,cat:"stationery",img:"📂"},
+{id:75,name:"White Board Marker",price:30,cat:"stationery",img:"🖊️"},
+{id:76,name:"Diary",price:120,cat:"stationery",img:"📖"},
+{id:77,name:"Calculator",price:180,cat:"stationery",img:"🧮"},
+{id:78,name:"Geometry Box",price:95,cat:"stationery",img:"📐"},
+{id:79,name:"Sticky Notes",price:40,cat:"stationery",img:"📝"},
+{id:80,name:"Exam Pad",price:60,cat:"stationery",img:"📋"},
+
+/* PERSONAL CARE (81–100) */
+{id:81,name:"Soap",price:30,cat:"personal",img:"🧼"},
+{id:82,name:"Shampoo",price:85,cat:"personal",img:"🧴"},
+{id:83,name:"Conditioner",price:90,cat:"personal",img:"🧴"},
+{id:84,name:"Toothpaste",price:55,cat:"personal",img:"🦷"},
+{id:85,name:"Toothbrush",price:25,cat:"personal",img:"🪥"},
+{id:86,name:"Face Wash",price:95,cat:"personal",img:"🫧"},
+{id:87,name:"Body Lotion",price:110,cat:"personal",img:"🧴"},
+{id:88,name:"Hair Oil",price:70,cat:"personal",img:"💆"},
+{id:89,name:"Hand Wash",price:45,cat:"personal",img:"🫧"},
+{id:90,name:"Sanitizer",price:35,cat:"personal",img:"🧴"},
+{id:91,name:"Face Cream",price:130,cat:"personal",img:"✨"},
+{id:92,name:"Talcum Powder",price:75,cat:"personal",img:"🌸"},
+{id:93,name:"Deodorant",price:160,cat:"personal",img:"🌬️"},
+{id:94,name:"Razor",price:30,cat:"personal",img:"🪒"},
+{id:95,name:"Shaving Cream",price:65,cat:"personal",img:"🫧"},
+{id:96,name:"Comb",price:20,cat:"personal",img:"💇"},
+{id:97,name:"Face Mask",price:50,cat:"personal",img:"😷"},
+{id:98,name:"Cotton Pads",price:40,cat:"personal",img:"⚪"},
+{id:99,name:"Lip Balm",price:60,cat:"personal",img:"💋"},
+{id:100,name:"Sunscreen",price:180,cat:"personal",img:"☀️"}
+];
+
+let cart=[];
+
+function display(){
+["masala","grocery","snacks","stationery","personal"].forEach(cat=>{
+document.getElementById(cat).innerHTML="";
+products.filter(p=>p.cat===cat).forEach(p=>{
+document.getElementById(cat).innerHTML+=`
+<div class="product">
+<img src="https://via.placeholder.com/90?text=${p.img}">
+<h4>${p.name}</h4>
+<p>₹${p.price}</p>
+<button class="btn" onclick="add(${p.id})">Add</button>
+</div>`;
+});
+});
+}
+display();
+
+function add(id){
+let item=cart.find(i=>i.id===id);
+if(item)item.qty++;
+else cart.push({...products.find(p=>p.id===id),qty:1});
+updateCart();
+}
+
+function updateCart(){
+let total=0,html="";
+cart.forEach(i=>{
+total+=i.price*i.qty;
+html+=`${i.name} × ${i.qty} = ₹${i.price*i.qty}<br>`;
+});
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("total").innerText=total;
+}
+
+function placeOrder(){
+if(!cart.length)return alert("Cart empty!");
+alert("💜 Order placed! Total ₹"+total.innerText);
+cart=[];updateCart();
+}
+
+function searchProducts(q){
+q=q.toLowerCase();
+document.querySelectorAll(".product").forEach(p=>{
+p.style.display=p.innerText.toLowerCase().includes(q)?"block":"none";
+});
+}
+</script>
+
+</body>
+</html>
